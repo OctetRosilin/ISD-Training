@@ -1,31 +1,52 @@
-# Notes: connecting Claude Code to server-everything
+# Notes: what the everything server exposed in this session
 
-Date: 2026-12-11. Server: `@modelcontextprotocol/server-everything` 2.4.1 (npm latest, matching GitHub `main` docs). Platform: native Windows 11, Node v26.14.0, Claude Code 2.1.336.
+Date: 2026-12-11. Platform: native Windows 11, Node v26.14.0, npm 11.21.3, git 2.56.1, Claude Code 2.1.336. Server package: `@modelcontextprotocol/server-everything` 2.4.1 (npm `latest`; GitHub `main` package.json reports the same version). Every claim below comes from tool output captured in this session; nothing is filled in from documentation alone.
 
-## Setup
+## Setup performed
 
-- `.mcp.json` registers the server `everything`: stdio, `cmd /c npx -y @modelcontextprotocol/server-everything` (`cmd /c` is required to launch npx on native Windows)
-- Server approved via `"enabledMcpjsonServers": ["everything"]` in `.claude/settings.local.json` (gitignored, personal); the interactive alternative is approving the prompt when `claude` starts, resettable with `claude mcp reset-project-choices`
-- `claude mcp get everything` / `claude mcp list` → `✔ Connected`; first npx run downloads the package, later starts are fast (no 3 s startup-window problem once cached)
+- `.mcp.json` (committed): server `everything`, stdio, `cmd /c npx -y @modelcontextprotocol/server-everything`
+- Approved via `"enabledMcpjsonServers": ["everything"]` in `.claude/settings.local.json` (gitignored); `claude mcp list` went from `⏸ Pending approval` to `✔ Connected`
+- First npx launch downloaded the package (slower); later launches were fast — the 3 s stdio startup window was never hit
 
-## What the server exposes (observed)
+## Observations (with source channel per claim)
 
-Handshake: `initialize` (protocol 2025-06-18) → `serverInfo` "Everything Reference Server" (`mcp-servers/everything`) v2.4.1; capabilities: tools, prompts, resources (subscribable, listChanged), logging, completions.
+### Handshake — direct JSON-RPC over stdio, client `protocolVersion: 2025-06-18`
+- `serverInfo`: name `mcp-servers/everything`, title "Everything Reference Server", version 2.4.1
+- capabilities: tools (listChanged), prompts (listChanged), resources (subscribe + listChanged), logging, completions
 
-- **Tools (16 for a 2025-era client):** `echo`, `get-annotated-message`, `get-env`, `get-header-params`, `get-resource-links`, `get-resource-reference`, `get-structured-content`, `get-sum`, `get-tiny-image`, `gzip-file-as-resource`, `trigger-list-changed`, `trigger-log-messages`, `trigger-long-running-operation`, `trigger-resource-update`, `toggle-simulated-logging`, `toggle-subscriber-updates`
-- **Resources (8):** `demo://resource/static/document/{architecture,extension,features,how-it-works,instructions,startup,structure}.md` plus `demo://resource/collection/summer-specials`
-- **Prompts (4):** `simple-prompt`, `args-prompt`, `completable-prompt`, `resource-prompt`
-- The docs (`docs/features.md`) describe ~25 tools including protocol-era-gated ones (`simulate-research-query`, async elicitation/sampling triggers); a client negotiating the 2026-07-28 protocol era should see those too — a 2025-06-18 client sees the 16 above
+### `tools/list` — 2025-06-18-era client → 16 tools
+`echo`, `get-annotated-message`, `get-env`, `get-header-params`, `get-resource-links`, `get-resource-reference`, `get-structured-content`, `get-sum`, `get-tiny-image`, `gzip-file-as-resource`, `trigger-list-changed`, `trigger-log-messages`, `trigger-long-running-operation`, `trigger-resource-update`, `toggle-simulated-logging`, `toggle-subscriber-updates`
 
-## Exercise results (done criteria)
+### `tools/list` — fresh Claude Code client (headless `claude -p`) → 23 tools
+The 2025-era set minus `toggle-simulated-logging` and `toggle-subscriber-updates`, plus `get-roots-list`, `simulate-research-query`, `trigger-elicitation-request`, `trigger-elicitation-request-async`, `trigger-event`, `trigger-multi-step-elicitation`, `trigger-sampling-request`, `trigger-sampling-request-async`, `trigger-url-elicitation`. This client negotiated the 2026-07-28 protocol era. Reconciliation with the docs' 25-tool list (fetched this session): 23 modern-era tools + the 2 2025-era-only toggles = 25 — the observed sets match that split exactly.
 
+### `resources/list` → 8 resources
+`demo://resource/static/document/{architecture,extension,features,how-it-works,instructions,startup,structure}.md` plus `demo://resource/collection/summer-specials`
+
+### `prompts/list` (JSON-RPC) → 4 prompts
+`simple-prompt`, `args-prompt`, `completable-prompt`, `resource-prompt`. The Claude Code harness exposes no prompt-listing MCP tool — the headless client could not enumerate them, so prompts are observable via JSON-RPC or the `/mcp` UI only.
+
+### Tool calls — verbatim outputs
 - `echo("hello from MCP")` → `Echo: hello from MCP`
+- `echo("check-by-eye-123")` → `Echo: check-by-eye-123`
 - `get-sum(2, 3)` → `The sum of 2 and 3 is 5.`
-- Read `demo://resource/collection/summer-specials` → one content item per product, each also readable at its own URI `demo://resource/collection/item/{id}`: Summer Hat $29.99 (accessories), Beach Towel $19.99 (accessories), Sunglasses $49.99 (accessories), Flip Flops $14.99 (footwear), Sunscreen SPF50 $12.99 (skincare)
-- Verified through both paths: direct JSON-RPC over stdio, and through Claude Code's MCP client (headless `claude -p ... --allowedTools "mcp__everything__*"`)
+- `get-sum(40, 2)` → `The sum of 40 and 2 is 42.`
 
-## Gotchas hit
+### `resources/read` `demo://resource/collection/summer-specials` → 5 contents (verbatim JSON captured)
+One read returns one content item per product, each also addressable at its own URI `demo://resource/collection/item/{id}`:
+1. Summer Hat — $29.99 — accessories
+2. Beach Towel — $19.99 — accessories
+3. Sunglasses — $49.99 — accessories
+4. Flip Flops — $14.99 — footwear
+5. Sunscreen SPF50 — $12.99 — skincare
 
-- MCP servers load at session start: after approving the server mid-session, the running session still has no `mcp__everything__*` tools until you start a fresh session
-- Project-scoped servers sit in `⏸ Pending approval` until approved interactively or via settings
-- `get-env` masks credential-like env names; leave `GET_ENV_INCLUDE_SECRETS` unset
+### Channels used
+- Direct JSON-RPC over stdio (piped `initialize`/`notifications/initialized`/`tools/list`/`resources/list`/`prompts/list`/`tools/call`/`resources/read` into the npx-launched server)
+- Claude Code's MCP client, headless: `claude -p "<task>" --allowedTools "mcp__everything__*,ReadMcpResource"`
+- `claude mcp list` / `claude mcp get everything` (health + config view)
+- This interactive session never saw the server: it started before approval, and servers load at session start (confirmed via tool search — no `mcp__everything__*` tools existed here)
+
+## Not verified / not observable in this session
+- The in-session `/mcp` UI (requires a fresh interactive session; not yet exercised)
+- Startup time was not measured — "fast after cache" is qualitative observation
+- Everything else in this file traces to captured tool output
