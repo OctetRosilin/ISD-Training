@@ -1,8 +1,14 @@
-# Run an MCP server
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+Config + documentation only — there is no build, lint, or test suite. It connects Claude Code to the MCP test server `@modelcontextprotocol/server-everything` (v2.4.1) at **project scope** on native Windows and records what that server exposes. Evidence discipline: every claim in `NOTES.md` and `run-log.md` traces to captured tool output, with unverified items listed separately. `README.md` has the file-layout table; `setup-submission.zip` bundles the submission artifacts (`setup-log.txt`, `NOTES.md`, `CLAUDE.md`, `run-log.md`).
 
 ## Goal
 
-Connect Claude Code to the MCP test server `@modelcontextprotocol/server-everything` at project scope and exercise what it exposes.
+Connect Claude Code to the server and exercise what it exposes.
 
 ## Workflow
 
