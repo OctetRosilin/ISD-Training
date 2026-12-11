@@ -51,3 +51,8 @@ One read returns one content item per product, each also addressable at its own 
 - The full `/mcp` TUI panel (server page listing tools/resources) renders only in an interactive terminal — only the print-mode status line was captured
 - Startup time was not measured — "fast after cache" is qualitative observation
 - Everything else in this file traces to captured tool output
+
+## Repository & submission
+- Remote: https://github.com/OctetRosilin/ISD-Training (origin), branch `master`, pushed 2026-12-11
+- Submission bundle: `setup-submission.zip` — `setup-log.txt`, `NOTES.md`, `CLAUDE.md`, `run-log.md`
+- `setup-log.txt` is the exported conversation transcript up to its export time; re-export with `/export` to refresh it
