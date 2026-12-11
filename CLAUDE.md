@@ -20,6 +20,7 @@ Connect Claude Code to the MCP test server `@modelcontextprotocol/server-everyth
 - Reading `demo://resource/collection/summer-specials` returns one content item per product (5 items, each also at `demo://resource/collection/item/{id}`)
 - Prompts (4: `simple-prompt`, `args-prompt`, `completable-prompt`, `resource-prompt`) are not enumerable by harness tools — use JSON-RPC `prompts/list` or the `/mcp` UI
 - Headless check: `claude -p "<task>" --allowedTools "mcp__everything__*,ReadMcpResource"` (approval prompts never appear in `-p` mode)
+- `/mcp` status in a fresh session: `MSYS_NO_PATHCONV=1 claude -p "/mcp" --output-format text` → `1 MCP server: 1 connected, 0 not connected, 0 disabled` (without `MSYS_NO_PATHCONV=1`, Git Bash rewrites `/mcp` into a Windows path)
 
 ## Gotchas (learned the hard way in this repo)
 

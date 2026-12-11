@@ -45,8 +45,9 @@ One read returns one content item per product, each also addressable at its own 
 - Claude Code's MCP client, headless: `claude -p "<task>" --allowedTools "mcp__everything__*,ReadMcpResource"`
 - `claude mcp list` / `claude mcp get everything` (health + config view)
 - This interactive session never saw the server: it started before approval, and servers load at session start (confirmed via tool search — no `mcp__everything__*` tools existed here)
+- The `/mcp` command in a fresh session (print mode): `1 MCP server: 1 connected, 0 not connected, 0 disabled. Use /mcp in the terminal for details.` — captured with `MSYS_NO_PATHCONV=1 claude -p "/mcp" --output-format text`
 
 ## Not verified / not observable in this session
-- The in-session `/mcp` UI (requires a fresh interactive session; not yet exercised)
+- The full `/mcp` TUI panel (server page listing tools/resources) renders only in an interactive terminal — only the print-mode status line was captured
 - Startup time was not measured — "fast after cache" is qualitative observation
 - Everything else in this file traces to captured tool output

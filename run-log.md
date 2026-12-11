@@ -33,6 +33,11 @@ claude -p 'call echo / get-sum / read demo://resource/collection/summer-specials
 ```
 
 3. Health/config inspection: `claude mcp list`, `claude mcp get everything`.
+4. The `/mcp` command in a fresh session (print mode; `MSYS_NO_PATHCONV=1` stops Git Bash rewriting `/mcp` into a Windows path):
+
+```
+MSYS_NO_PATHCONV=1 claude -p "/mcp" --output-format text
+```
 
 ## Raw output (excerpts, verbatim from captured tool results)
 
@@ -69,8 +74,18 @@ Tool calls (verbatim):
  …items 3–5: Sunglasses $49.99 accessories, Flip Flops $14.99 footwear, Sunscreen SPF50 $12.99 skincare]}
 ```
 
+## Channel 3 — in-session `/mcp` (fresh session, verbatim)
+
+```
+$ MSYS_NO_PATHCONV=1 claude -p "/mcp" --output-format text
+1 MCP server: 1 connected, 0 not connected, 0 disabled. Use `/mcp` in the terminal for details.
+```
+
+The status line above is the command's full print-mode output; the detailed panel (server page with tools/resources) renders only in an interactive terminal. First attempt without `MSYS_NO_PATHCONV=1` had Git Bash path-mangle `/mcp` into `C:/Program Files/Git/mcp`, so the nested session received a file path instead of the command — noted as a gotcha for Windows shells.
+
 ## Observed vs expected
 
+- **`/mcp` channel closed**: a fresh session reports `1 MCP server: 1 connected, 0 not connected, 0 disabled` — the one inspection channel that had never been exercised now has captured output on file.
 - **Approval**: the project-scope server sat at `⏸ Pending approval` until enabled in settings — expected behavior, verified both states.
 - **Failure + fix**: the interactive session that predates the approval never sees `mcp__everything__*` tools (servers load at session start). Fix: fresh session / headless `claude -p`, both verified.
 - **Tool count**: hand-rolled 2025-06-18 client saw 16; Claude Code's 2026-07-28 client saw 23; docs' list totals 25 = 23 modern + the 2 2025-era-only toggles — observed sets reconcile exactly. No fixed tool count exists; it is protocol-era dependent.
