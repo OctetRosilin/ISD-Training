@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@modelcontextprotocol/inspector": "^2.18.0",
+    "@modelcontextprotocol/server-everything": "^2.4.1"
+  }
+}
