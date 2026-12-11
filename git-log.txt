@@ -1,0 +1,16 @@
+# git log excerpt — master @ origin (https://github.com/OctetRosilin/ISD-Training), captured 2026-12-11
+
+eb9ff20 (HEAD -> master, origin/master) Track npm deps and ignore node_modules
+ee7b93a Refresh submission bundle with updated CLAUDE.md
+b257b1d Add guidance header and repo overview to CLAUDE.md
+951288e Add README
+838d300 Add repository info to notes and refresh submission bundle
+8b6d829 Rebuild submission bundle with /mcp capture
+276459e Capture /mcp status in run log
+c0689d8 Add run log and submission bundle
+6a7fd13 Add session transcript
+34c2f99 Update NOTES and CLAUDE.md from session-observed server behavior
+8a2051c Add exploration notes for MCP everything server
+24dda10 Ignore local Claude Code settings
+5c1182b Add CLAUDE.md with MCP server setup and verification workflow
+bbdddb4 Add project-scoped MCP config for server-everything
